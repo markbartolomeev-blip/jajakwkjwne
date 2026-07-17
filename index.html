@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Мой путь чистоты</title>
+    
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g' cx='50%' cy='30%'><stop offset='0%' stop-color='%23c9d8ff'/><stop offset='100%' stop-color='%233a4a8a'/></radialGradient></defs><rect width='100' height='100' rx='20' fill='url(%23g)'/><text x='50' y='65' text-anchor='middle' font-size='50'>🕊️</text></svg>">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <link rel="manifest" href="data:application/json,{
+        'name': 'Мой путь чистоты',
+        'short_name': 'Чистота',
+        'start_url': '.',
+        'display': 'standalone',
+        'background_color': '#dce5f5',
+        'theme_color': '#dce5f5',
+        'icons': [{'src': 'data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><defs><radialGradient id=%27g%27 cx=%2750%25%27 cy=%2730%25%27><stop offset=%270%25%27 stop-color=%27%23c9d8ff%27/><stop offset=%27100%25%27 stop-color=%27%233a4a8a%27/></radialGradient></defs><rect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27url(%23g)%27/><text x=%2750%27 y=%2765%27 text-anchor=%27middle%27 font-size=%2750%27>🕊️</text></svg>', 'sizes': '100x100', 'type': 'image/svg+xml'}]
+    }">
+    
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root {
+            --bg-light: #dce5f5;
+            --bg-card-light: rgba(255, 255, 255, 0.5);
+            --text-light: #2c3a5e;
+            --accent-light: #6b8cce;
+            --border-light: rgba(107, 140, 206, 0.2);
+            --clean-cell-light: rgba(107, 140, 206, 0.4);
+            --bg-dark: #0d0d1a;
+            --bg-card-dark: rgba(20, 10, 30, 0.7);
+            --text-dark: #9a8abb;
+            --accent-dark: #6b3050;
+            --border-dark: rgba(139, 50, 80, 0.4);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%2399aacc' fill-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 12px;
+            color: var(--text-light);
+            -webkit-user-select: none;
+            user-select: none;
+            transition: all 0.8s ease;
+        }
+        
+        body.dark-mode {
+            background: var(--bg-dark);
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpath d='M40 20 L45 30 L40 40 L35 30 Z' fill='%23330a15' fill-opacity='0.15'/%3E%3C/g%3E%3C/svg%3E");
+            color: var(--text-dark);
+        }
+        
+        .container {
+            background: var(--bg-card-light);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 24px 18px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(50, 60, 100, 0.1), 0 0 0 1px rgba(255,255,255,0.5);
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: all 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body.dark-mode .container {
+            background: var(--bg-card-dark);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 30px rgba(139, 50, 80, 0.2);
+            border-color: var(--border-dark);
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -30px; right: -30px;
+            width: 100px; height: 100px;
+            background: radial-gradient(circle, rgba(174, 200, 255, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            transition: all 0.8s ease;
+            pointer-events: none;
+        }
+        
+        body.dark-mode .container::before {
+            background: radial-gradient(circle, rgba(200, 60, 80, 0.25) 0%, transparent 70%);
+        }
+        
+        .container::after {
+            content: '';
+            position: absolute;
+            bottom: -20px; left: -20px;
+            width: 80px; height: 80px;
+            background: radial-gradient(circle, rgba(174, 200, 255, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            transition: all 0.8s ease;
+            pointer-events: none;
+        }
+        
+        body.dark-mode .container::after {
+            background: radial-gradient(circle, rgba(180, 40, 60, 0.2) 0%, transparent 70%);
+        }
+        
+        h1 {
+            font-size: 1.3em;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+            transition: color 0.8s;
+        }
+        body.dark-mode h1 { color: var(--text-dark); }
+        
+        .streak-wrapper {
+            position: relative;
+            display: inline-block;
+            z-index: 2;
+        }
+        
+        .streak-number {
+            font-size: 4em;
+            font-weight: 700;
+            color: var(--accent-light);
+            text-shadow: 0 0 25px rgba(107, 140, 206, 0.4);
+            margin: 15px 0;
+            line-height: 1;
+            transition: all 0.8s;
+        }
+        body.dark-mode .streak-number {
+            color: #c05050;
+            text-shadow: 0 0 25px rgba(200, 80, 80, 0.5);
+        }
+        
+        .streak-bubble {
+            position: absolute;
+            top: -12px;
+            right: -50px;
+            background: #fff;
+            color: #4a6aaa;
+            padding: 4px 10px;
+            border-radius: 12px 12px 12px 2px;
+            font-size: 0.55em;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            animation: floatIn 0.6s ease;
+            max-width: 130px;
+            text-align: center;
+            line-height: 1.2;
+        }
+        body.dark-mode .streak-bubble {
+            background: #2a1525;
+            color: #d0a0a0;
+            box-shadow: 0 2px 8px rgba(200, 80, 80, 0.3);
+        }
+        .streak-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 8px;
+            width: 10px;
+            height: 10px;
+            background: inherit;
+            transform: rotate(45deg);
+            box-shadow: inherit;
+        }
+        
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .streak-label {
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #4a5a7e;
+            margin-bottom: 15px;
+            z-index: 1;
+            transition: color 0.8s;
+        }
+        body.dark-mode .streak-label { color: #5a4a6e; }
+        
+        .motivation-box {
+            background: rgba(107, 140, 206, 0.15);
+            border-left: 3px solid var(--accent-light);
+            padding: 10px 14px;
+            margin: 12px 0;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+            color: var(--text-light);
+            font-size: 0.85em;
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s;
+            line-height: 1.3;
+            z-index: 1;
+        }
+        body.dark-mode .motivation-box {
+            background: rgba(139, 50, 80, 0.25);
+            border-left-color: #8b3250;
+            color: var(--text-dark);
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--border-light);
+            color: var(--text-light);
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 6px 4px;
+            backdrop-filter: blur(10px);
+            display: inline-block;
+            min-width: 140px;
+            -webkit-tap-highlight-color: transparent;
+            z-index: 1;
+        }
+        body.dark-mode .btn {
+            background: rgba(40, 15, 30, 0.8);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+        .btn:active { transform: scale(0.96); opacity: 0.8; }
+        
+        .btn.warning {
+            background: rgba(255, 200, 120, 0.25);
+            border-color: rgba(200, 150, 80, 0.4);
+        }
+        body.dark-mode .btn.warning {
+            background: rgba(200, 120, 60, 0.2);
+            border-color: rgba(200, 100, 50, 0.5);
+        }
+        
+        .btn.danger {
+            background: rgba(200, 80, 80, 0.2);
+            border-color: rgba(200, 80, 80, 0.4);
+            font-size: 0.8em;
+            padding: 8px 16px;
+            min-width: auto;
+        }
+        body.dark-mode .btn.danger {
+            background: rgba(200, 80, 80, 0.4);
+            border-color: rgba(200, 80, 80, 0.6);
+        }
+        
+        .btn.hold {
+            background: rgba(100, 200, 130, 0.3);
+            border-color: rgba(100, 200, 130, 0.5);
+        }
+        body.dark-mode .btn.hold {
+            background: rgba(100, 180, 120, 0.2);
+            border-color: rgba(100, 180, 120, 0.4);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: #e8edf8;
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            color: var(--text-light);
+            max-height: 80vh;
+            overflow-y: auto;
+            transition: all 0.5s;
+        }
+        body.dark-mode .modal-content {
+            background: #1a0d18;
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+        
+        .modal-content h3 { color: var(--accent-light); margin: 0 0 12px 0; font-size: 1.1em; }
+        body.dark-mode .modal-content h3 { color: #c05050; }
+        .modal-content p { font-size: 0.9em; line-height: 1.4; }
+        .modal-content .btn { display: block; width: 100%; margin: 8px 0; }
+        
+        .history { margin-top: 20px; text-align: left; border-top: 1px solid var(--border-light); padding-top: 15px; z-index: 1; transition: border-color 0.8s; }
+        body.dark-mode .history { border-top-color: var(--border-dark); }
+        
+        .month-block { margin-bottom: 14px; }
+        .month-title { color: #4a5a7e; font-weight: 600; letter-spacing: 1px; margin-bottom: 6px; font-size: 0.8em; transition: color 0.8s; }
+        body.dark-mode .month-title { color: #5a4a6e; }
+        
+        .days-grid { display: flex; flex-wrap: wrap; gap: 3px; }
+        
+        .day-cell {
+            width: 24px; height: 24px;
+            border-radius: 5px;
+            background: rgba(200, 210, 230, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6em;
+            color: #8899aa;
+            border: 1px solid transparent;
+            cursor: default;
+            transition: all 0.5s;
+            position: relative;
+        }
+        body.dark-mode .day-cell {
+            background: rgba(40, 20, 35, 0.5);
+            color: #4a3a4e;
+        }
+        
+        /* Чистый день */
+        .day-cell.clean {
+            background: rgba(107, 140, 206, 0.35);
+            border-color: rgba(107, 140, 206, 0.5);
+            color: #2c3a5e;
+            box-shadow: 0 0 6px rgba(107, 140, 206, 0.25);
+        }
+        body.dark-mode .day-cell.clean {
+            background: rgba(180, 80, 80, 0.3);
+            border-color: rgba(200, 80, 80, 0.5);
+            color: #c9a0a0;
+            box-shadow: 0 0 6px rgba(200, 80, 80, 0.3);
+        }
+        
+        /* Перечёркивание чистого дня */
+        .day-cell.clean::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 15%;
+            width: 70%;
+            height: 1px;
+            background: rgba(0,0,0,0.2);
+            transform: rotate(-20deg);
+            pointer-events: none;
+        }
+        body.dark-mode .day-cell.clean::after {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* День срыва */
+        .day-cell.fail {
+            background: rgba(220, 80, 70, 0.55) !important;
+            border-color: rgba(200, 60, 50, 0.7) !important;
+            color: #fff !important;
+            box-shadow: 0 0 8px rgba(220, 80, 70, 0.5) !important;
+            font-weight: bold;
+        }
+        body.dark-mode .day-cell.fail {
+            background: rgba(200, 50, 40, 0.7) !important;
+            border-color: rgba(220, 60, 50, 0.8) !important;
+            box-shadow: 0 0 12px rgba(220, 50, 40, 0.6) !important;
+        }
+        
+        .day-cell.today {
+            border-color: #4a7ac7;
+            animation: pulse 2s infinite;
+            font-weight: bold;
+            z-index: 2;
+        }
+        body.dark-mode .day-cell.today { border-color: #c05050; }
+        
+        .day-cell.future { opacity: 0.35; }
+        
+        .day-cell.holy-day {
+            border: 1px solid #c9a050;
+            box-shadow: 0 0 5px rgba(200, 160, 80, 0.4);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 122, 199, 0.5); }
+            70% { box-shadow: 0 0 0 6px rgba(74, 122, 199, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 122, 199, 0); }
+        }
+        body.dark-mode @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(200, 80, 80, 0.5); }
+            70% { box-shadow: 0 0 0 6px rgba(200, 80, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(200, 80, 80, 0); }
+        }
+        
+        .footer-quote {
+            margin-top: 15px;
+            font-size: 0.7em;
+            color: #4a5a7e;
+            font-style: italic;
+            letter-spacing: 1px;
+            z-index: 1;
+            transition: color 0.8s;
+        }
+        body.dark-mode .footer-quote { color: #5a4a6e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕊️ МОЙ ПУТЬ</h1>
+        <div class="streak-wrapper">
+            <div class="streak-number" id="streakCount">0</div>
+            <div class="streak-bubble" id="streakBubble" style="display:none;"></div>
+        </div>
+        <div class="streak-label">дней чистоты</div>
+        
+        <div class="motivation-box" id="motivationText">Нажми кнопку, чтобы отметить день.</div>
+
+        <button class="btn" onclick="markToday()">🤍 Я СЕГОДНЯ ЧИСТ</button>
+        <br>
+        <button class="btn warning" onclick="wantToFap()">🔥 Хочу дрочить</button>
+        <button class="btn danger" onclick="didFap()">💔 Я подрочил</button>
+        
+        <div class="history" id="historyContainer"></div>
+        
+        <div class="footer-quote">
+            «Бог не дьявол, чтобы подписывать со мной контракты»
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <script>
+        let data = JSON.parse(localStorage.getItem('purityDataV6')) || {};
+        let modalStep = 0;
+        let currentReason = '';
+
+        function saveData() { localStorage.setItem('purityDataV6', JSON.stringify(data)); }
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        // Более 30 фраз для облачка при стрике >= 2
+        const streakBubbles = [
+            "Ты молодец!",
+            "Продолжай в том же духе!",
+            "Так держать!",
+            "Ты сильнее, чем думаешь",
+            "Каждый день — победа",
+            "Бог видит твои усилия",
+            "Ты растёшь духовно",
+            "Это достойно уважения",
+            "Ты не сдаёшься!",
+            "Твой свет становится ярче",
+            "Ещё один день — ещё одна победа",
+            "Ты на правильном пути",
+            "Горжусь тобой",
+            "Это требует мужества",
+            "Ты становишься свободнее",
+            "Душа очищается",
+            "Ты не один в этой борьбе",
+            "Шаг за шагом к свету",
+            "Твоя воля крепнет",
+            "Благодать рядом",
+            "Ты избрал чистоту",
+            "Это путь святых",
+            "Ангелы радуются",
+            "Сегодня ты победил",
+            "Твой подвиг замечен",
+            "Не останавливайся!",
+            "Ты уже не тот, что вчера",
+            "Вперёд, к новым рубежам!",
+            "Чистота — это сила",
+            "Ты справляешься",
+            "Это твой путь к Богу",
+            "Радость моя, ты идёшь верно!",
+            "Бог в помощь!",
+            "Ты — свет этого мира",
+            "Не сдавай позиций",
+            "Каждый день — подарок"
+        ];
+
+        const holyDays = {
+            '2026-08-18': { name: 'канун Преображения Господня', text: 'ЗАВТРА ПРЕОБРАЖЕНИЕ ГОСПОДНЕ. Завтра Бог явил Свой Свет ученикам. А ты хочешь осквернить канун этого дня? ОДУМАЙСЯ. Это не просто праздник — это день, когда Христос показал Свою Божественную славу. Твоя похоть — тьма, а завтра — СВЕТ. Не смей даже думать.' },
+            '2026-08-19': { name: 'Преображение Господне', text: 'ПРЕОБРАЖЕНИЕ ГОСПОДНЕ. СЕГОДНЯ — ВЕЛИКИЙ ПРАЗДНИК. Христос просиял светом на горе Фавор. Ты хочешь вместо этого валяться в грязи? Твоя душа сегодня должна быть на Фаворе, а не в постельном белье. НЕТ. НЕТ. НЕТ.' },
+            '2026-08-20': { name: 'попразднство Преображения', text: 'Вчера было Преображение Господне. Неужели ты так быстро хочешь вернуться во тьму из этого Света? Праздник продолжается. Не предавай этот свет ради пяти минут животного удовольствия.' },
+            '2026-08-27': { name: 'канун Успения Пресвятой Богородицы', text: 'ЗАВТРА УСПЕНИЕ БОГОРОДИЦЫ. Матерь Божия отошла ко Господу. Завтра — Её святой день. Ты хочешь встретить его, будучи рабом своей похоти? Она смотрит на тебя с небес. Не оскорбляй Её Пречистый взор этой грязью.' },
+            '2026-08-28': { name: 'Успение Пресвятой Богородицы', text: 'УСПЕНИЕ ПРЕСВЯТОЙ БОГОРОДИЦЫ. СЕГОДНЯ — СМЕРТЬ ТОЙ, ЧЬЯ ЧИСТОТА СПАСЛА МИР. Ты хочешь осквернить этот день? Подумай о Ней. Она — образ чистоты. Твоя рука сегодня должна быть сложена для молитвы, а не для этого. ОСТАНОВИСЬ.' },
+            '2026-08-29': { name: 'попразднство Успения', text: 'Вчера мы праздновали Успение Богородицы. Неужели ты так быстро забыл Её святость? Праздник продолжается. Сохрани чистоту хотя бы на эти дни. Она достойна твоего воздержания.' },
+            '2026-09-20': { name: 'канун Рождества Пресвятой Богородицы', text: 'ЗАВТРА РОЖДЕСТВО БОГОРОДИЦЫ. Завтра день, когда родилась Та, через Кого пришло Спасение. Это великая радость. Неужели канун такой радости ты встретишь в блудной грязи? НЕТ. Это позор.' },
+            '2026-09-21': { name: 'Рождество Пресвятой Богородицы', text: 'РОЖДЕСТВО ПРЕСВЯТОЙ БОГОРОДИЦЫ. СЕГОДНЯ РОДИЛАСЬ ТА, ЧЬЯ ЧИСТОТА ВМЕСТИЛА БОГА. Это великий двунадесятый праздник. Ты хочешь вместо молитвы и радости заниматься онанизмом? Это было бы страшным оскорблением Её чистоты.' },
+            '2026-09-22': { name: 'попразднство Рождества Богородицы', text: 'Вчера было Рождество Богородицы. Праздник продолжается. Неужели ты готов променять эту небесную радость на животную похоть? Она только родилась в мир, а ты уже хочешь осквернить Её праздник?' },
+            '2026-09-26': { name: 'канун Воздвижения Креста Господня', text: 'ЗАВТРА ВОЗДВИЖЕНИЕ КРЕСТА ГОСПОДНЯ. Завтра — день строгого поста и поклонения Кресту, на котором Христос умер за ТВОИ грехи. В том числе за этот. Ты хочешь приложиться ко Кресту, а перед этим осквернить себя? Это предательство.' },
+            '2026-09-27': { name: 'Воздвижение Креста Господня', text: 'ВОЗДВИЖЕНИЕ КРЕСТА ГОСПОДНЯ. СЕГОДНЯ — СТРОГИЙ ПОСТ. ДЕНЬ СКОРБИ И ПОКЛОНЕНИЯ КРЕСТУ. Крест — это орудие твоего спасения. А онанизм — орудие твоего падения. Сегодня ты стоишь перед Крестом. ОТОЙДИ ОТ ГРЕХА.' },
+            '2026-09-28': { name: 'попразднство Воздвижения', text: 'Вчера было Воздвижение Креста. Ты поклонялся Кресту, на котором распяли Христа. Неужели ты хочешь снова пригвоздить Его своими грехами? Пост продолжается. Держись.' }
+        };
+
+        const dailyMotivations = [
+            "Каждый день чистоты — это не сделка, а подарок самому себе.",
+            "Ты сильнее, чем твои желания. Этот день — доказательство.",
+            "Свобода — это не когда можешь всё, а когда сам выбираешь свой путь.",
+            "Ты не просто держишься. Ты строишь нового себя.",
+            "Сегодня ты выиграл. Не думай о завтра, просто порадуйся сейчас.",
+            "Твоя чистота — это не страх, а достоинство. Помни это.",
+            "Каждый отмеченный день — это шаг к свободе от рабства привычки.",
+            "Ты не один. Тысячи людей борются вместе с тобой.",
+            "Ты уже не тот, кем был вчера. Прогресс идёт.",
+            "Не ради Бога-судьи, а ради себя ты выбираешь свет.",
+            "Твоя душа драгоценна, и ты заботишься о ней.",
+            "Сегодня ты доказал, что контролируешь свою жизнь.",
+            "Ты не раб своих инстинктов. Ты — человек.",
+            "Чистота — это не клетка. Это способ дышать полной грудью.",
+            "Ты держишься, и это уже победа. Не обесценивай её.",
+            "Маленький шаг сегодня — огромный путь за месяц.",
+            "Ты становишься спокойнее. Ты сам это чувствуешь.",
+            "Бог видит твои усилия. Они не напрасны.",
+            "Ты не одинок в этой борьбе. Мы рядом.",
+            "Сегодняшний день — кирпичик твоего будущего счастья.",
+            "Ты учишься говорить 'нет' своим слабостям. Это мужество.",
+            "Отдыхай. Ты заслужил этот чистый день.",
+            "Твоя воля крепнет с каждым отмеченным днём.",
+            "Не смотри на гору впереди. Посмотри назад — сколько ты уже прошёл.",
+            "Ты не просто терпишь. Ты исцеляешься.",
+            "Этот день был твоим. Ты использовал его правильно.",
+            "Ты выбрал не 'нельзя', а 'я хочу быть чистым'. Это разница.",
+            "Каждый раз, когда ты держишься, ты становишься чуть сильнее.",
+            "Твоя борьба — это твоя тайная сила. Никто не отнимет её.",
+            "Сегодня ты сделал выбор в пользу любви, а не страха."
+        ];
+
+        const reasonTexts = {
+            "Хочу, потому что все достало": [
+                "Иногда кажется, что весь мир против тебя, и хочется забыться. Но ты же знаешь: это чувство пройдёт, а чистота останется.",
+                "Когда всё достало, хочется нажать на кнопку «сброс». Но это не сброс. Это просто временная анестезия.",
+                "Ты устал, я знаю. Но, может, есть другой способ отдохнуть? Просто лечь и посмотреть в потолок. Или выйти на улицу.",
+                "Это чувство — оно как волна. Сейчас накроет, но через 15 минут отступит. Просто подожди.",
+                "Ты не один такой. Многих накрывает усталость. Но именно в такие моменты и куётся твоя свобода."
+            ],
+            "Хочу, потому что сильно возбужден": [
+                "Это как пожар. Но пожары тушат не бензином. Дыши глубже. Это пройдёт.",
+                "Твоё тело кричит. Но тело не всегда право. Ты больше, чем твоё тело.",
+                "Возбуждение — это просто энергия. Направь её куда-то ещё. Пробегись. Отожмись. Прими холодный душ.",
+                "Сейчас кажется, что это единственный выход. Но подожди полчаса. Ты удивишься, как быстро это проходит.",
+                "Ты сильнее этого зова. Он громкий, но ты можешь быть громче."
+            ],
+            "Хочу, потому что долго терпел": [
+                "Ты долго терпел, и это невероятно круто. Неужели ты хочешь потерять этот прогресс из-за одного порыва?",
+                "Твой рекорд — это твоя гордость. Подумай, как ты будешь рад завтра, что не сдался сегодня.",
+                "Долгое терпение — это марафон. В марафоне бывают кризисы. Но ты справишься.",
+                "Ты так долго шёл. Осталось совсем чуть-чуть до новой вехи. Не сдавайся сейчас.",
+                "Ты уже герой, что продержался так долго. Побалуй себя чем-то другим — вкусной едой, фильмом, прогулкой."
+            ]
+        };
+
+        function updateTheme() {
+            const today = getTodayKey();
+            const isFap = data[today] === false;
+            if (isFap) document.body.classList.add('dark-mode');
+            else if (data[today] === true) document.body.classList.remove('dark-mode');
+        }
+
+        function showMotivation() {
+            const today = getTodayKey();
+            let text;
+            if (holyDays[today]) {
+                text = `🕊️ ${holyDays[today].name}: сохрани чистоту в этот святой день.`;
+            } else {
+                text = dailyMotivations[Math.floor(Math.random() * dailyMotivations.length)];
+            }
+            document.getElementById('motivationText').innerText = text;
+        }
+
+        function showStreakBubble(streak) {
+            const bubble = document.getElementById('streakBubble');
+            if (streak >= 2) {
+                const text = streakBubbles[Math.floor(Math.random() * streakBubbles.length)];
+                bubble.innerText = text;
+                bubble.style.display = 'block';
+                // Автоматически скрыть через 4 секунды
+                clearTimeout(bubble._timeout);
+                bubble._timeout = setTimeout(() => {
+                    bubble.style.display = 'none';
+                }, 4000);
+            } else {
+                bubble.style.display = 'none';
+            }
+        }
+
+        function isDateInRange(dateKey) {
+            const [y, m] = dateKey.split('-').map(Number);
+            return y === 2026 && m >= 7 && m <= 12;
+        }
+
+        function markToday() {
+            const today = getTodayKey();
+            if (!isDateInRange(today)) {
+                document.getElementById('motivationText').innerText = "Этот день вне твоего календаря. Но ты всё равно чист.";
+                renderAll();
+                return;
+            }
+            if (!data[today] || data[today] !== true) {
+                data[today] = true;
+                saveData();
+                updateTheme();
+                showMotivation();
+                renderAll();
+            } else {
+                document.getElementById('motivationText').innerText = "Сегодня уже отмечено. Ты чист. Гордись собой.";
+            }
+        }
+
+        function didFap() {
+            const today = getTodayKey();
+            let confirmText = 'Ты уверен? Этот день будет отмечен красным в календаре, и стрик сбросится. Но помни: даже если ты упал, ты не проиграл.';
+            if (holyDays[today]) {
+                confirmText = `⚠️ СЕГОДНЯ ${holyDays[today].name.toUpperCase()}! Ты правда хочешь осквернить этот святой день? Подумай ещё раз. Бог видит.`;
+            }
+            if (confirm(confirmText)) {
+                if (isDateInRange(today)) data[today] = false;
+                saveData();
+                updateTheme();
+                document.getElementById('motivationText').innerText = "Ты оступился. Это не конец. Завтра новый день. Вставай.";
+                renderAll();
+            }
+        }
+
+        function wantToFap() {
+            const today = getTodayKey();
+            if (holyDays[today]) {
+                const holy = holyDays[today];
+                if (confirm(`🛑 СТОЙ! СЕГОДНЯ ${holy.name.toUpperCase()}!\n\n${holy.text}\n\nТы ВСЁ ЕЩЁ хочешь продолжить и искать отговорки?`)) {
+                    modalStep = 0; currentReason = ''; showModalReason();
+                }
+                return;
+            }
+            modalStep = 0; currentReason = ''; showModalReason();
+        }
+
+        function showModalReason() {
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3>Почему ты хочешь подрочить?</h3>
+                <button class="btn" onclick="selectReason('Хочу, потому что все достало')">😩 Всё достало</button>
+                <button class="btn" onclick="selectReason('Хочу, потому что сильно возбужден')">🥵 Сильно возбуждён</button>
+                <button class="btn" onclick="selectReason('Хочу, потому что долго терпел')">⏳ Долго терпел</button>
+                <button class="btn" onclick="closeModal()">✖ Закрыть</button>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function selectReason(reason) { currentReason = reason; modalStep = 0; showMotivationStep(); }
+
+        function showMotivationStep() {
+            const texts = reasonTexts[currentReason];
+            if (modalStep < 5) {
+                const content = document.getElementById('modalContent');
+                content.innerHTML = `
+                    <h3>${currentReason}</h3>
+                    <p style="color: inherit; margin:15px 0;">${texts[modalStep]}</p>
+                    <button class="btn hold" onclick="chooseHold()">🤝 Ладно, сегодня держусь</button>
+                    <button class="btn warning" onclick="chooseContinue()">😔 Всё равно хочу</button>
+                `;
+            } else { showWaitingWindow(); }
+        }
+
+        function chooseHold() {
+            closeModal();
+            document.getElementById('motivationText').innerText = "Ты передумал. И это победа. Ты сильнее, чем думаешь.";
+        }
+
+        function chooseContinue() { modalStep++; showMotivationStep(); }
+
+        function showWaitingWindow() {
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3>Хорошо, ты можешь сегодня подрочить</h3>
+                <p>Окно закроется через 30 минут. Если всё ещё хочешь — нажми «Я подрочил».</p>
+                <p style="font-size:0.8em; opacity:0.7;">Может, за эти 30 минут ты передумаешь?</p>
+                <button class="btn danger" onclick="finalFapChoice()">💔 Я подрочил (не ждать)</button>
+                <button class="btn" onclick="closeModal()">✖ Закрыть окно</button>
+            `;
+            setTimeout(() => { if (document.getElementById('modal').classList.contains('active')) closeModal(); }, 30 * 60 * 1000);
+        }
+
+        function finalFapChoice() { closeModal(); didFap(); }
+        function closeModal() { document.getElementById('modal').classList.remove('active'); }
+
+        function calculateStreak() {
+            let streak = 0;
+            const today = new Date();
+            for (let i = 0; i < 365; i++) {
+                const checkDate = new Date(today);
+                checkDate.setDate(today.getDate() - i);
+                const key = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+                if (!isDateInRange(key)) continue;
+                if (data[key] === true) streak++;
+                else if (i === 0 && data[key] === undefined) continue;
+                else break;
+            }
+            return streak;
+        }
+
+        function renderAll() {
+            const streak = calculateStreak();
+            document.getElementById('streakCount').innerText = streak;
+            showStreakBubble(streak);
+            updateTheme();
+
+            const container = document.getElementById('historyContainer');
+            const todayKey = getTodayKey();
+            let html = '';
+            const months = [
+                { num: 7, name: 'июль' }, { num: 8, name: 'август' }, { num: 9, name: 'сентябрь' },
+                { num: 10, name: 'октябрь' }, { num: 11, name: 'ноябрь' }, { num: 12, name: 'декабрь' }
+            ];
+            for (const month of months) {
+                const monthNum = month.num, monthName = month.name, year = 2026;
+                const daysInMonth = new Date(year, monthNum, 0).getDate();
+                html += `<div class="month-block"><div class="month-title">${monthName} ${year}</div><div class="days-grid">`;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateKey = `${year}-${String(monthNum).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                    let cellClass = 'day-cell';
+                    const cellDate = new Date(year, monthNum - 1, d);
+                    const today = new Date(); today.setHours(0,0,0,0);
+                    if (cellDate > today) cellClass += ' future';
+                    if (holyDays[dateKey]) cellClass += ' holy-day';
+                    if (data[dateKey] === true) cellClass += ' clean';
+                    if (data[dateKey] === false) cellClass += ' fail';
+                    if (dateKey === todayKey && data[dateKey] !== false) cellClass += ' today';
+                    html += `<div class="${cellClass}" title="${holyDays[dateKey] ? holyDays[dateKey].name : ''}">${d}</div>`;
+                }
+                html += `</div></div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            });
+        }
+
+        updateTheme();
+        renderAll();
+    </script>
+</body>
+</html>
