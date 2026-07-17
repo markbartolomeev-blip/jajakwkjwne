@@ -29,7 +29,6 @@
             --text-light: #2c3a5e;
             --accent-light: #6b8cce;
             --border-light: rgba(107, 140, 206, 0.2);
-            --clean-cell-light: rgba(107, 140, 206, 0.4);
             --bg-dark: #0d0d1a;
             --bg-card-dark: rgba(20, 10, 30, 0.7);
             --text-dark: #9a8abb;
@@ -91,11 +90,9 @@
             transition: all 0.8s ease;
             pointer-events: none;
         }
-        
         body.dark-mode .container::before {
             background: radial-gradient(circle, rgba(200, 60, 80, 0.25) 0%, transparent 70%);
         }
-        
         .container::after {
             content: '';
             position: absolute;
@@ -106,7 +103,6 @@
             transition: all 0.8s ease;
             pointer-events: none;
         }
-        
         body.dark-mode .container::after {
             background: radial-gradient(circle, rgba(180, 40, 60, 0.2) 0%, transparent 70%);
         }
@@ -158,6 +154,7 @@
             max-width: 130px;
             text-align: center;
             line-height: 1.2;
+            z-index: 10;
         }
         body.dark-mode .streak-bubble {
             background: #2a1525;
@@ -173,7 +170,6 @@
             height: 10px;
             background: inherit;
             transform: rotate(45deg);
-            box-shadow: inherit;
         }
         
         @keyframes floatIn {
@@ -334,47 +330,47 @@
             color: #4a3a4e;
         }
         
-        /* Чистый день */
+        /* Чистый день — мягкое свечение, без перечёркивания */
         .day-cell.clean {
             background: rgba(107, 140, 206, 0.35);
-            border-color: rgba(107, 140, 206, 0.5);
+            border-color: rgba(107, 140, 206, 0.6);
             color: #2c3a5e;
-            box-shadow: 0 0 6px rgba(107, 140, 206, 0.25);
+            box-shadow: 0 0 10px rgba(107, 140, 206, 0.4);
         }
         body.dark-mode .day-cell.clean {
-            background: rgba(180, 80, 80, 0.3);
-            border-color: rgba(200, 80, 80, 0.5);
-            color: #c9a0a0;
-            box-shadow: 0 0 6px rgba(200, 80, 80, 0.3);
+            background: rgba(180, 80, 80, 0.35);
+            border-color: rgba(200, 80, 80, 0.6);
+            color: #d0a0a0;
+            box-shadow: 0 0 10px rgba(200, 80, 80, 0.4);
         }
         
-        /* Перечёркивание чистого дня */
-        .day-cell.clean::after {
+        /* После срыва — перечёркивание на ЧИСТЫХ днях, которые были ДО срыва */
+        .day-cell.clean.crossed::after {
             content: '';
             position: absolute;
             top: 50%; left: 15%;
             width: 70%;
             height: 1px;
-            background: rgba(0,0,0,0.2);
+            background: rgba(0,0,0,0.3);
             transform: rotate(-20deg);
             pointer-events: none;
         }
-        body.dark-mode .day-cell.clean::after {
-            background: rgba(255,255,255,0.2);
+        body.dark-mode .day-cell.clean.crossed::after {
+            background: rgba(255,255,255,0.3);
         }
         
-        /* День срыва */
+        /* День срыва — красный */
         .day-cell.fail {
-            background: rgba(220, 80, 70, 0.55) !important;
-            border-color: rgba(200, 60, 50, 0.7) !important;
+            background: rgba(220, 80, 70, 0.65) !important;
+            border-color: rgba(200, 60, 50, 0.8) !important;
             color: #fff !important;
-            box-shadow: 0 0 8px rgba(220, 80, 70, 0.5) !important;
+            box-shadow: 0 0 12px rgba(220, 80, 70, 0.6) !important;
             font-weight: bold;
         }
         body.dark-mode .day-cell.fail {
-            background: rgba(200, 50, 40, 0.7) !important;
-            border-color: rgba(220, 60, 50, 0.8) !important;
-            box-shadow: 0 0 12px rgba(220, 50, 40, 0.6) !important;
+            background: rgba(200, 50, 40, 0.75) !important;
+            border-color: rgba(220, 60, 50, 0.9) !important;
+            box-shadow: 0 0 14px rgba(220, 50, 40, 0.7) !important;
         }
         
         .day-cell.today {
@@ -391,16 +387,14 @@
             border: 1px solid #c9a050;
             box-shadow: 0 0 5px rgba(200, 160, 80, 0.4);
         }
+        .day-cell.holy-day.clean {
+            box-shadow: 0 0 10px rgba(200, 160, 80, 0.6), 0 0 6px rgba(107, 140, 206, 0.4);
+        }
         
         @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(74, 122, 199, 0.5); }
-            70% { box-shadow: 0 0 0 6px rgba(74, 122, 199, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(74, 122, 199, 0.6); }
+            70% { box-shadow: 0 0 0 8px rgba(74, 122, 199, 0); }
             100% { box-shadow: 0 0 0 0 rgba(74, 122, 199, 0); }
-        }
-        body.dark-mode @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(200, 80, 80, 0.5); }
-            70% { box-shadow: 0 0 0 6px rgba(200, 80, 80, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(200, 80, 80, 0); }
         }
         
         .footer-quote {
@@ -443,69 +437,45 @@
     </div>
 
     <script>
-        let data = JSON.parse(localStorage.getItem('purityDataV6')) || {};
+        let data = JSON.parse(localStorage.getItem('purityDataV7')) || {};
         let modalStep = 0;
         let currentReason = '';
 
-        function saveData() { localStorage.setItem('purityDataV6', JSON.stringify(data)); }
+        function saveData() { localStorage.setItem('purityDataV7', JSON.stringify(data)); }
         function getTodayKey() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
         }
 
-        // Более 30 фраз для облачка при стрике >= 2
         const streakBubbles = [
-            "Ты молодец!",
-            "Продолжай в том же духе!",
-            "Так держать!",
-            "Ты сильнее, чем думаешь",
-            "Каждый день — победа",
-            "Бог видит твои усилия",
-            "Ты растёшь духовно",
-            "Это достойно уважения",
-            "Ты не сдаёшься!",
-            "Твой свет становится ярче",
-            "Ещё один день — ещё одна победа",
-            "Ты на правильном пути",
-            "Горжусь тобой",
-            "Это требует мужества",
-            "Ты становишься свободнее",
-            "Душа очищается",
-            "Ты не один в этой борьбе",
-            "Шаг за шагом к свету",
-            "Твоя воля крепнет",
-            "Благодать рядом",
-            "Ты избрал чистоту",
-            "Это путь святых",
-            "Ангелы радуются",
-            "Сегодня ты победил",
-            "Твой подвиг замечен",
-            "Не останавливайся!",
-            "Ты уже не тот, что вчера",
-            "Вперёд, к новым рубежам!",
-            "Чистота — это сила",
-            "Ты справляешься",
-            "Это твой путь к Богу",
-            "Радость моя, ты идёшь верно!",
-            "Бог в помощь!",
-            "Ты — свет этого мира",
-            "Не сдавай позиций",
+            "Ты молодец!", "Продолжай в том же духе!", "Так держать!",
+            "Ты сильнее, чем думаешь", "Каждый день — победа", "Бог видит твои усилия",
+            "Ты растёшь духовно", "Это достойно уважения", "Ты не сдаёшься!",
+            "Твой свет становится ярче", "Ещё один день — ещё одна победа",
+            "Ты на правильном пути", "Горжусь тобой", "Это требует мужества",
+            "Ты становишься свободнее", "Душа очищается", "Ты не один в этой борьбе",
+            "Шаг за шагом к свету", "Твоя воля крепнет", "Благодать рядом",
+            "Ты избрал чистоту", "Это путь святых", "Ангелы радуются",
+            "Сегодня ты победил", "Твой подвиг замечен", "Не останавливайся!",
+            "Ты уже не тот, что вчера", "Вперёд, к новым рубежам!", "Чистота — это сила",
+            "Ты справляешься", "Это твой путь к Богу", "Радость моя, ты идёшь верно!",
+            "Бог в помощь!", "Ты — свет этого мира", "Не сдавай позиций",
             "Каждый день — подарок"
         ];
 
         const holyDays = {
-            '2026-08-18': { name: 'канун Преображения Господня', text: 'ЗАВТРА ПРЕОБРАЖЕНИЕ ГОСПОДНЕ. Завтра Бог явил Свой Свет ученикам. А ты хочешь осквернить канун этого дня? ОДУМАЙСЯ. Это не просто праздник — это день, когда Христос показал Свою Божественную славу. Твоя похоть — тьма, а завтра — СВЕТ. Не смей даже думать.' },
-            '2026-08-19': { name: 'Преображение Господне', text: 'ПРЕОБРАЖЕНИЕ ГОСПОДНЕ. СЕГОДНЯ — ВЕЛИКИЙ ПРАЗДНИК. Христос просиял светом на горе Фавор. Ты хочешь вместо этого валяться в грязи? Твоя душа сегодня должна быть на Фаворе, а не в постельном белье. НЕТ. НЕТ. НЕТ.' },
-            '2026-08-20': { name: 'попразднство Преображения', text: 'Вчера было Преображение Господне. Неужели ты так быстро хочешь вернуться во тьму из этого Света? Праздник продолжается. Не предавай этот свет ради пяти минут животного удовольствия.' },
-            '2026-08-27': { name: 'канун Успения Пресвятой Богородицы', text: 'ЗАВТРА УСПЕНИЕ БОГОРОДИЦЫ. Матерь Божия отошла ко Господу. Завтра — Её святой день. Ты хочешь встретить его, будучи рабом своей похоти? Она смотрит на тебя с небес. Не оскорбляй Её Пречистый взор этой грязью.' },
-            '2026-08-28': { name: 'Успение Пресвятой Богородицы', text: 'УСПЕНИЕ ПРЕСВЯТОЙ БОГОРОДИЦЫ. СЕГОДНЯ — СМЕРТЬ ТОЙ, ЧЬЯ ЧИСТОТА СПАСЛА МИР. Ты хочешь осквернить этот день? Подумай о Ней. Она — образ чистоты. Твоя рука сегодня должна быть сложена для молитвы, а не для этого. ОСТАНОВИСЬ.' },
-            '2026-08-29': { name: 'попразднство Успения', text: 'Вчера мы праздновали Успение Богородицы. Неужели ты так быстро забыл Её святость? Праздник продолжается. Сохрани чистоту хотя бы на эти дни. Она достойна твоего воздержания.' },
-            '2026-09-20': { name: 'канун Рождества Пресвятой Богородицы', text: 'ЗАВТРА РОЖДЕСТВО БОГОРОДИЦЫ. Завтра день, когда родилась Та, через Кого пришло Спасение. Это великая радость. Неужели канун такой радости ты встретишь в блудной грязи? НЕТ. Это позор.' },
-            '2026-09-21': { name: 'Рождество Пресвятой Богородицы', text: 'РОЖДЕСТВО ПРЕСВЯТОЙ БОГОРОДИЦЫ. СЕГОДНЯ РОДИЛАСЬ ТА, ЧЬЯ ЧИСТОТА ВМЕСТИЛА БОГА. Это великий двунадесятый праздник. Ты хочешь вместо молитвы и радости заниматься онанизмом? Это было бы страшным оскорблением Её чистоты.' },
-            '2026-09-22': { name: 'попразднство Рождества Богородицы', text: 'Вчера было Рождество Богородицы. Праздник продолжается. Неужели ты готов променять эту небесную радость на животную похоть? Она только родилась в мир, а ты уже хочешь осквернить Её праздник?' },
-            '2026-09-26': { name: 'канун Воздвижения Креста Господня', text: 'ЗАВТРА ВОЗДВИЖЕНИЕ КРЕСТА ГОСПОДНЯ. Завтра — день строгого поста и поклонения Кресту, на котором Христос умер за ТВОИ грехи. В том числе за этот. Ты хочешь приложиться ко Кресту, а перед этим осквернить себя? Это предательство.' },
-            '2026-09-27': { name: 'Воздвижение Креста Господня', text: 'ВОЗДВИЖЕНИЕ КРЕСТА ГОСПОДНЯ. СЕГОДНЯ — СТРОГИЙ ПОСТ. ДЕНЬ СКОРБИ И ПОКЛОНЕНИЯ КРЕСТУ. Крест — это орудие твоего спасения. А онанизм — орудие твоего падения. Сегодня ты стоишь перед Крестом. ОТОЙДИ ОТ ГРЕХА.' },
-            '2026-09-28': { name: 'попразднство Воздвижения', text: 'Вчера было Воздвижение Креста. Ты поклонялся Кресту, на котором распяли Христа. Неужели ты хочешь снова пригвоздить Его своими грехами? Пост продолжается. Держись.' }
+            '2026-08-18': { name: 'канун Преображения Господня', text: 'ЗАВТРА ПРЕОБРАЖЕНИЕ ГОСПОДНЕ. Завтра Бог явил Свой Свет ученикам. А ты хочешь осквернить канун этого дня? ОДУМАЙСЯ.' },
+            '2026-08-19': { name: 'Преображение Господне', text: 'ПРЕОБРАЖЕНИЕ ГОСПОДНЕ. СЕГОДНЯ — ВЕЛИКИЙ ПРАЗДНИК. Христос просиял светом на горе Фавор. НЕТ. НЕТ. НЕТ.' },
+            '2026-08-20': { name: 'попразднство Преображения', text: 'Вчера было Преображение Господне. Праздник продолжается. Не предавай этот свет.' },
+            '2026-08-27': { name: 'канун Успения Пресвятой Богородицы', text: 'ЗАВТРА УСПЕНИЕ БОГОРОДИЦЫ. Не оскорбляй Её Пречистый взор.' },
+            '2026-08-28': { name: 'Успение Пресвятой Богородицы', text: 'УСПЕНИЕ ПРЕСВЯТОЙ БОГОРОДИЦЫ. ОСТАНОВИСЬ.' },
+            '2026-08-29': { name: 'попразднство Успения', text: 'Вчера мы праздновали Успение. Сохрани чистоту.' },
+            '2026-09-20': { name: 'канун Рождества Пресвятой Богородицы', text: 'ЗАВТРА РОЖДЕСТВО БОГОРОДИЦЫ. НЕТ. Это позор.' },
+            '2026-09-21': { name: 'Рождество Пресвятой Богородицы', text: 'РОЖДЕСТВО ПРЕСВЯТОЙ БОГОРОДИЦЫ. Это страшное оскорбление.' },
+            '2026-09-22': { name: 'попразднство Рождества Богородицы', text: 'Вчера было Рождество Богородицы. Не оскверняй.' },
+            '2026-09-26': { name: 'канун Воздвижения Креста Господня', text: 'ЗАВТРА ВОЗДВИЖЕНИЕ КРЕСТА. Это предательство.' },
+            '2026-09-27': { name: 'Воздвижение Креста Господня', text: 'ВОЗДВИЖЕНИЕ КРЕСТА ГОСПОДНЯ. ОТОЙДИ ОТ ГРЕХА.' },
+            '2026-09-28': { name: 'попразднство Воздвижения', text: 'Вчера было Воздвижение Креста. Пост продолжается.' }
         };
 
         const dailyMotivations = [
@@ -574,29 +544,19 @@
 
         function showMotivation() {
             const today = getTodayKey();
-            let text;
-            if (holyDays[today]) {
-                text = `🕊️ ${holyDays[today].name}: сохрани чистоту в этот святой день.`;
-            } else {
-                text = dailyMotivations[Math.floor(Math.random() * dailyMotivations.length)];
-            }
-            document.getElementById('motivationText').innerText = text;
+            document.getElementById('motivationText').innerText = 
+                holyDays[today] ? `🕊️ ${holyDays[today].name}: сохрани чистоту в этот святой день.` 
+                : dailyMotivations[Math.floor(Math.random() * dailyMotivations.length)];
         }
 
         function showStreakBubble(streak) {
             const bubble = document.getElementById('streakBubble');
             if (streak >= 2) {
-                const text = streakBubbles[Math.floor(Math.random() * streakBubbles.length)];
-                bubble.innerText = text;
+                bubble.innerText = streakBubbles[Math.floor(Math.random() * streakBubbles.length)];
                 bubble.style.display = 'block';
-                // Автоматически скрыть через 4 секунды
                 clearTimeout(bubble._timeout);
-                bubble._timeout = setTimeout(() => {
-                    bubble.style.display = 'none';
-                }, 4000);
-            } else {
-                bubble.style.display = 'none';
-            }
+                bubble._timeout = setTimeout(() => { bubble.style.display = 'none'; }, 4000);
+            } else { bubble.style.display = 'none'; }
         }
 
         function isDateInRange(dateKey) {
@@ -608,15 +568,11 @@
             const today = getTodayKey();
             if (!isDateInRange(today)) {
                 document.getElementById('motivationText').innerText = "Этот день вне твоего календаря. Но ты всё равно чист.";
-                renderAll();
-                return;
+                renderAll(); return;
             }
             if (!data[today] || data[today] !== true) {
                 data[today] = true;
-                saveData();
-                updateTheme();
-                showMotivation();
-                renderAll();
+                saveData(); updateTheme(); showMotivation(); renderAll();
             } else {
                 document.getElementById('motivationText').innerText = "Сегодня уже отмечено. Ты чист. Гордись собой.";
             }
@@ -624,14 +580,11 @@
 
         function didFap() {
             const today = getTodayKey();
-            let confirmText = 'Ты уверен? Этот день будет отмечен красным в календаре, и стрик сбросится. Но помни: даже если ты упал, ты не проиграл.';
-            if (holyDays[today]) {
-                confirmText = `⚠️ СЕГОДНЯ ${holyDays[today].name.toUpperCase()}! Ты правда хочешь осквернить этот святой день? Подумай ещё раз. Бог видит.`;
-            }
+            let confirmText = 'Ты уверен? Этот день будет отмечен красным, и стрик сбросится.';
+            if (holyDays[today]) confirmText = `⚠️ СЕГОДНЯ ${holyDays[today].name.toUpperCase()}! ${holyDays[today].text}`;
             if (confirm(confirmText)) {
                 if (isDateInRange(today)) data[today] = false;
-                saveData();
-                updateTheme();
+                saveData(); updateTheme();
                 document.getElementById('motivationText').innerText = "Ты оступился. Это не конец. Завтра новый день. Вставай.";
                 renderAll();
             }
@@ -640,8 +593,7 @@
         function wantToFap() {
             const today = getTodayKey();
             if (holyDays[today]) {
-                const holy = holyDays[today];
-                if (confirm(`🛑 СТОЙ! СЕГОДНЯ ${holy.name.toUpperCase()}!\n\n${holy.text}\n\nТы ВСЁ ЕЩЁ хочешь продолжить и искать отговорки?`)) {
+                if (confirm(`🛑 СТОЙ! СЕГОДНЯ ${holyDays[today].name.toUpperCase()}!\n\n${holyDays[today].text}\n\nВсё ещё хочешь?`)) {
                     modalStep = 0; currentReason = ''; showModalReason();
                 }
                 return;
@@ -650,51 +602,35 @@
         }
 
         function showModalReason() {
-            const content = document.getElementById('modalContent');
-            content.innerHTML = `
+            document.getElementById('modalContent').innerHTML = `
                 <h3>Почему ты хочешь подрочить?</h3>
                 <button class="btn" onclick="selectReason('Хочу, потому что все достало')">😩 Всё достало</button>
                 <button class="btn" onclick="selectReason('Хочу, потому что сильно возбужден')">🥵 Сильно возбуждён</button>
                 <button class="btn" onclick="selectReason('Хочу, потому что долго терпел')">⏳ Долго терпел</button>
-                <button class="btn" onclick="closeModal()">✖ Закрыть</button>
-            `;
+                <button class="btn" onclick="closeModal()">✖ Закрыть</button>`;
             document.getElementById('modal').classList.add('active');
         }
 
         function selectReason(reason) { currentReason = reason; modalStep = 0; showMotivationStep(); }
-
         function showMotivationStep() {
             const texts = reasonTexts[currentReason];
             if (modalStep < 5) {
-                const content = document.getElementById('modalContent');
-                content.innerHTML = `
-                    <h3>${currentReason}</h3>
-                    <p style="color: inherit; margin:15px 0;">${texts[modalStep]}</p>
+                document.getElementById('modalContent').innerHTML = `
+                    <h3>${currentReason}</h3><p style="color:inherit;margin:15px 0;">${texts[modalStep]}</p>
                     <button class="btn hold" onclick="chooseHold()">🤝 Ладно, сегодня держусь</button>
-                    <button class="btn warning" onclick="chooseContinue()">😔 Всё равно хочу</button>
-                `;
-            } else { showWaitingWindow(); }
+                    <button class="btn warning" onclick="chooseContinue()">😔 Всё равно хочу</button>`;
+            } else showWaitingWindow();
         }
-
-        function chooseHold() {
-            closeModal();
-            document.getElementById('motivationText').innerText = "Ты передумал. И это победа. Ты сильнее, чем думаешь.";
-        }
-
+        function chooseHold() { closeModal(); document.getElementById('motivationText').innerText = "Ты передумал. Это победа."; }
         function chooseContinue() { modalStep++; showMotivationStep(); }
-
         function showWaitingWindow() {
-            const content = document.getElementById('modalContent');
-            content.innerHTML = `
-                <h3>Хорошо, ты можешь сегодня подрочить</h3>
-                <p>Окно закроется через 30 минут. Если всё ещё хочешь — нажми «Я подрочил».</p>
-                <p style="font-size:0.8em; opacity:0.7;">Может, за эти 30 минут ты передумаешь?</p>
+            document.getElementById('modalContent').innerHTML = `
+                <h3>Хорошо, ты можешь сегодня подрочить</h3><p>Окно закроется через 30 минут.</p>
+                <p style="font-size:0.8em;opacity:0.7;">Может, передумаешь?</p>
                 <button class="btn danger" onclick="finalFapChoice()">💔 Я подрочил (не ждать)</button>
-                <button class="btn" onclick="closeModal()">✖ Закрыть окно</button>
-            `;
+                <button class="btn" onclick="closeModal()">✖ Закрыть окно</button>`;
             setTimeout(() => { if (document.getElementById('modal').classList.contains('active')) closeModal(); }, 30 * 60 * 1000);
         }
-
         function finalFapChoice() { closeModal(); didFap(); }
         function closeModal() { document.getElementById('modal').classList.remove('active'); }
 
@@ -702,9 +638,8 @@
             let streak = 0;
             const today = new Date();
             for (let i = 0; i < 365; i++) {
-                const checkDate = new Date(today);
-                checkDate.setDate(today.getDate() - i);
-                const key = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+                const d = new Date(today); d.setDate(today.getDate() - i);
+                const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
                 if (!isDateInRange(key)) continue;
                 if (data[key] === true) streak++;
                 else if (i === 0 && data[key] === undefined) continue;
@@ -713,12 +648,24 @@
             return streak;
         }
 
+        function hasFailAfter(dateKey) {
+            // Проверяем, был ли срыв ПОСЛЕ этого дня
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const thisDate = new Date(y, m-1, d);
+            const today = new Date(); today.setHours(0,0,0,0);
+            // Проходим по всем дням после этой даты до сегодня
+            for (let check = new Date(thisDate); check <= today; check.setDate(check.getDate() + 1)) {
+                const key = `${check.getFullYear()}-${String(check.getMonth()+1).padStart(2,'0')}-${String(check.getDate()).padStart(2,'0')}`;
+                if (data[key] === false) return true;
+            }
+            return false;
+        }
+
         function renderAll() {
             const streak = calculateStreak();
             document.getElementById('streakCount').innerText = streak;
             showStreakBubble(streak);
             updateTheme();
-
             const container = document.getElementById('historyContainer');
             const todayKey = getTodayKey();
             let html = '';
@@ -727,17 +674,21 @@
                 { num: 10, name: 'октябрь' }, { num: 11, name: 'ноябрь' }, { num: 12, name: 'декабрь' }
             ];
             for (const month of months) {
-                const monthNum = month.num, monthName = month.name, year = 2026;
-                const daysInMonth = new Date(year, monthNum, 0).getDate();
-                html += `<div class="month-block"><div class="month-title">${monthName} ${year}</div><div class="days-grid">`;
+                const year = 2026;
+                const daysInMonth = new Date(year, month.num, 0).getDate();
+                html += `<div class="month-block"><div class="month-title">${month.name} ${year}</div><div class="days-grid">`;
                 for (let d = 1; d <= daysInMonth; d++) {
-                    const dateKey = `${year}-${String(monthNum).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                    const dateKey = `${year}-${String(month.num).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
                     let cellClass = 'day-cell';
-                    const cellDate = new Date(year, monthNum - 1, d);
+                    const cellDate = new Date(year, month.num-1, d);
                     const today = new Date(); today.setHours(0,0,0,0);
                     if (cellDate > today) cellClass += ' future';
                     if (holyDays[dateKey]) cellClass += ' holy-day';
-                    if (data[dateKey] === true) cellClass += ' clean';
+                    if (data[dateKey] === true) {
+                        cellClass += ' clean';
+                        // Перечёркиваем только если после этого дня был срыв
+                        if (hasFailAfter(dateKey)) cellClass += ' crossed';
+                    }
                     if (data[dateKey] === false) cellClass += ' fail';
                     if (dateKey === todayKey && data[dateKey] !== false) cellClass += ' today';
                     html += `<div class="${cellClass}" title="${holyDays[dateKey] ? holyDays[dateKey].name : ''}">${d}</div>`;
@@ -750,14 +701,11 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const swCode = `self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`;
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                const swUrl = URL.createObjectURL(blob);
-                navigator.serviceWorker.register(swUrl).catch(() => {});
+                navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], {type:'application/javascript'}))).catch(()=>{});
             });
         }
 
-        updateTheme();
-        renderAll();
+        updateTheme(); renderAll();
     </script>
 </body>
 </html>
